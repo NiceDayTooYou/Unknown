@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <title>热爱生活，知足常乐！</title>
+    <link rel="icon" href="./favicon.ico" type="image/png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('nothing-theme');
+          var dark = saved ? saved === 'dark' : true;
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.documentElement.classList.toggle('dark', dark);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="container"></div>
+    <div id="root"></div>
+    <script src="./lib/sketch.min.js"></script>
+    <script src="./js/tentacles.js"></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

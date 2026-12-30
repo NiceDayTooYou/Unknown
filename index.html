@@ -1,19 +1,27 @@
 <!doctype html>
-<html>
-    <head>
-        <title>热爱生活，知足常乐！</title>
-        <link rel="icon" href="favicon.ico" type="image/png">
-        <link rel="stylesheet" href="css/style.css">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
-    </head>
-    <body class="dark">
-        <div id="container"></div>
-        <audio autoplay loop>
-            <source src="music/about.mp3" type="audio/mpeg">
-            Your browser does not support the audio element.
-        </audio>
-        <script src="lib/sketch.min.js"></script>
-        <script src="lib/dat.gui.min.js"></script>
-        <script src="js/tentacles.js"></script>
-    </body>
+<html lang="zh-CN" data-theme="dark" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <title>热爱生活，知足常乐！</title>
+    <link rel="icon" href="./assets/favicon-CIdcrpAQ.ico" type="image/png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('nothing-theme');
+          var dark = saved ? saved === 'dark' : true;
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.documentElement.classList.toggle('dark', dark);
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index.dev-qXSdrnQ4.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DtQAkPgC.css">
+  </head>
+  <body>
+    <div id="container"></div>
+    <div id="root"></div>
+    <script src="./lib/sketch.min.js"></script>
+    <script src="./js/tentacles.js"></script>
+  </body>
 </html>

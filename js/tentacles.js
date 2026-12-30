@@ -29,11 +29,14 @@ var settings = {
   tentacles: 40,
   friction: 0.02,
   gravity: 0.5,
-  colour: { h:0, s:0, v:0.1 },
+  colour: { h:0, s:0, v:0.8 },
   length: 70,
+  spacing: 1,
   pulse: true,
   wind: -0.5
 };
+
+var defaults = JSON.parse(JSON.stringify(settings));
 
 var utils = {
 
@@ -123,8 +126,8 @@ Tentacle.prototype = {
       dy = prev.y - node.y;
       da = Math.atan2( dy, dx );
 
-      px = node.x + cos( da ) * this.spacing * settings.length;
-      py = node.y + sin( da ) * this.spacing * settings.length;
+      px = node.x + cos( da ) * this.spacing * settings.spacing * settings.length;
+      py = node.y + sin( da ) * this.spacing * settings.spacing * settings.length;
 
       node.x = prev.x - ( px - node.x );
       node.y = prev.y - ( py - node.y );
@@ -306,18 +309,24 @@ var sketch = Sketch.create({
 
       demo = false;
       settings.interactive = true;
-      interactiveGUI.updateDisplay();
+      document.dispatchEvent( new CustomEvent( 'tentacles-interactive' ) );
 
       if ( !modified ) {
         settings.length = 60;
         settings.gravity = 0.1;
         settings.wind = 0.0;
+        document.dispatchEvent( new CustomEvent( 'tentacles-interactive' ) );
       }
     }
   },
 
   export: function() {
-    window.open( this.canvas.toDataURL(), 'tentacles', "top=20,left=20,width=" + this.width + ",height=" + this.height );
+    var link = document.createElement( 'a' );
+    link.download = 'tentacles.png';
+    link.href = this.canvas.toDataURL( 'image/png' );
+    document.body.appendChild( link );
+    link.click();
+    document.body.removeChild( link );
   }
 });
 
@@ -326,32 +335,36 @@ function onSettingsChanged() {
 }
 
 function onThemeChanged( dark ) {
-  
+
+  settings.darkTheme = !!dark;
   settings.colour.h = 0;
   settings.colour.s = 0;
   settings.colour.v = dark ? 0.8 : 0.1;
 
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.classList.toggle( 'dark', !!dark );
   document.body.className = dark ? 'dark' : '';
-
-  colourGUI.updateDisplay();
 }
 
-var gui = new dat.GUI();
-gui.add( settings, 'headRadius' ).min( 0.0 ).max( 100.0 ).onChange( onSettingsChanged );
-gui.add( settings, 'tentacles' ).min( 1 ).max( 100 ).onChange( onSettingsChanged );
-gui.add( settings, 'thickness' ).min( 1.0 ).max( 40.0 ).onChange( onSettingsChanged );
-gui.add( settings, 'length' ).min( 10.0 ).max( 100.0 ).onChange( onSettingsChanged );
-gui.add( settings, 'gravity' ).min( -3.0 ).max( 3.0 ).onChange( onSettingsChanged );
-gui.add( settings, 'wind' ).min( -3.0 ).max( 3.0 ).onChange( onSettingsChanged );
-gui.add( settings, 'friction' ).min( 0.0 ).max( 1.0 ).onChange( onSettingsChanged );
+function resetSettings() {
+  var dark = settings.darkTheme;
+  var next = JSON.parse( JSON.stringify( defaults ) );
+  Object.keys( next ).forEach( function( key ) {
+    settings[key] = next[key];
+  } );
+  modified = false;
+  demo = !settings.interactive;
+  sketch.autoclear = true;
+  onThemeChanged( dark );
+}
 
-var colourGUI = gui.addColor( settings, 'colour' );
-gui.add( settings, 'darkTheme' ).onChange( onThemeChanged );
-gui.add( settings, 'pulse' );
+window.Tentacles = {
+  settings: settings,
+  sketch: sketch,
+  defaults: defaults,
+  reset: resetSettings,
+  setTheme: onThemeChanged,
+  markModified: onSettingsChanged
+};
 
-var interactiveGUI = gui.add( settings, 'interactive' );
-gui.add( sketch, 'autoclear' );
-gui.add( sketch, 'export' );
-gui.close();
-
-onThemeChanged( true );
+onThemeChanged( document.documentElement.dataset.theme !== 'light' );
